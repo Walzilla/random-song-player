@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>PET PALS - Virtual Pet</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<!-- ══════════ START SCREEN ══════════ -->
+<div id="start-screen" class="active">
+  <h1>PET PALS</h1>
+  <div class="subtitle">~ Virtual Pet ~</div>
+  <div class="pet-grid" id="pet-grid"></div>
+  <button id="btn-choose-pet" disabled>CHOOSE</button>
+  <div class="jh-credit">Created by JH Games</div>
+</div>
+
+<!-- ══════════ NAME SCREEN ══════════ -->
+<div id="name-screen">
+  <h2>NAME YOUR PET</h2>
+  <canvas id="name-preview" width="120" height="120"></canvas>
+  <input type="text" id="name-input" maxlength="12" placeholder="Enter name...">
+  <button id="btn-adopt">ADOPT!</button>
+</div>
+
+<!-- ══════════ GAME SCREEN ══════════ -->
+<div id="game-screen">
+  <div class="top-bar">
+    <div class="top-left">
+      <div class="coin-display"><span class="coin-icon">&#9733;</span><span id="coin-count">100</span></div>
+    </div>
+    <div class="top-right">
+      <button class="icon-btn" id="btn-pets" title="Pets">P</button>
+      <button class="icon-btn" id="btn-shop" title="Shop">S</button>
+      <button class="icon-btn" id="btn-games" title="Games">G</button>
+      <button class="icon-btn" id="btn-achieve" title="Achievements">!</button>
+      <button class="icon-btn" id="btn-settings" title="Settings">&#9881;</button>
+    </div>
+  </div>
+  <div class="main-area">
+    <div class="stats-panel">
+      <div class="stat-bar-container">
+        <div class="stat-icon" title="Hunger">&#9829;</div>
+        <div class="stat-bar-bg"><div class="stat-bar-fill hunger" id="bar-hunger"></div></div>
+        <div class="stat-value" id="val-hunger">80</div>
+      </div>
+      <div class="stat-bar-container">
+        <div class="stat-icon" title="Happiness">&#9786;</div>
+        <div class="stat-bar-bg"><div class="stat-bar-fill happiness" id="bar-happiness"></div></div>
+        <div class="stat-value" id="val-happiness">70</div>
+      </div>
+      <div class="stat-bar-container">
+        <div class="stat-icon" title="Energy">&#9889;</div>
+        <div class="stat-bar-bg"><div class="stat-bar-fill energy" id="bar-energy"></div></div>
+        <div class="stat-value" id="val-energy">90</div>
+      </div>
+      <div class="stat-bar-container">
+        <div class="stat-icon" title="Health">+</div>
+        <div class="stat-bar-bg"><div class="stat-bar-fill health" id="bar-health"></div></div>
+        <div class="stat-value" id="val-health">100</div>
+      </div>
+    </div>
+    <div class="pet-area">
+      <div class="pet-name-label" id="pet-name-label">Whiskers</div>
+      <div class="pet-stage-label" id="pet-stage-label">Baby</div>
+      <canvas id="pet-canvas" width="400" height="400"></canvas>
+      <div class="mood-label" id="mood-label">Happy</div>
+    </div>
+  </div>
+  <div class="action-bar" id="action-bar"></div>
+</div>
+
+<!-- ══════════ SHOP OVERLAY ══════════ -->
+<div id="shop-overlay">
+  <div class="overlay-header"><h2>WARDROBE</h2><button class="close-btn" data-close="shop-overlay">X</button></div>
+  <div class="shop-grid" id="shop-grid"></div>
+</div>
+
+<!-- ══════════ MINIGAME OVERLAY ══════════ -->
+<div id="minigame-overlay">
+  <div class="overlay-header"><h2>MINI-GAMES</h2><button class="close-btn" data-close="minigame-overlay">X</button></div>
+  <div class="minigame-menu" id="minigame-menu">
+    <div class="mg-option" data-game="catch">
+      <div class="mg-icon">&#9898;</div>
+      <div class="mg-name">Catch Ball</div>
+      <div class="mg-desc">Click the falling balls before they hit the ground! +5 coins per catch. 30 seconds.</div>
+    </div>
+    <div class="mg-option" data-game="memory">
+      <div class="mg-icon">&#9830;</div>
+      <div class="mg-name">Memory Match</div>
+      <div class="mg-desc">Flip cards and match pairs! Find all 8 pairs. +10 coins, bonus for speed.</div>
+    </div>
+    <div class="mg-option" data-game="frenzy">
+      <div class="mg-icon">&#9733;</div>
+      <div class="mg-name">Feed Frenzy</div>
+      <div class="mg-desc">Move left/right to catch falling food! Avoid rotten food. +coins per catch.</div>
+    </div>
+  </div>
+  <div id="minigame-play-area">
+    <div class="mg-hud"><span id="mg-score">0</span><span id="mg-timer">30</span></div>
+    <canvas id="mg-canvas" width="360" height="400"></canvas>
+    <button id="mg-back-btn">BACK</button>
+  </div>
+</div>
+
+<!-- ══════════ ACHIEVEMENTS OVERLAY ══════════ -->
+<div id="achievements-overlay">
+  <div class="overlay-header"><h2>ACHIEVEMENTS</h2><button class="close-btn" data-close="achievements-overlay">X</button></div>
+  <div class="achievements-grid" id="achievements-grid"></div>
+</div>
+
+<!-- ══════════ PET SELECT OVERLAY ══════════ -->
+<div id="pet-select-overlay">
+  <div class="overlay-header"><h2>MY PETS</h2><button class="close-btn" data-close="pet-select-overlay">X</button></div>
+  <div class="pet-slots" id="pet-slots"></div>
+</div>
+
+<!-- ══════════ SETTINGS OVERLAY ══════════ -->
+<div id="settings-overlay">
+  <div class="overlay-header"><h2>SETTINGS</h2><button class="close-btn" data-close="settings-overlay">X</button></div>
+  <div class="settings-list">
+    <div class="setting-row"><span class="setting-label">Music</span><button id="toggle-music">ON</button></div>
+    <div class="setting-row"><span class="setting-label">SFX</span><button id="toggle-sfx">ON</button></div>
+    <div class="setting-row"><span class="setting-label">Cloud Save</span><button id="btn-login-open">LOGIN</button></div>
+    <div class="setting-row"><span class="setting-label">Local Save</span><button id="btn-local-save">SAVE NOW</button></div>
+    <div class="setting-row"><span class="setting-label">New Pet</span><button id="btn-new-pet">ADOPT NEW</button></div>
+  </div>
+</div>
+
+<!-- ══════════ LOGIN OVERLAY ══════════ -->
+<div id="login-overlay" class="active">
+  <div class="overlay-header"><h2>JH GAMES</h2><button class="close-btn" data-close="login-overlay">X</button></div>
+  <div class="login-form">
+    <input type="text" id="login-user" placeholder="Username" maxlength="20">
+    <input type="password" id="login-pin" placeholder="PIN" maxlength="10">
+    <div class="login-btns">
+      <button id="btn-login">LOGIN</button>
+      <button id="btn-signup" class="secondary">SIGN UP</button>
+    </div>
+    <div id="login-msg" class="login-status"></div>
+    <button id="btn-guest" style="margin-top:12px;padding:8px 16px;font-family:'Press Start 2P',monospace;font-size:9px;background:none;border:1px dashed #aaa;color:#aaa;cursor:pointer;border-radius:8px">PLAY AS GUEST</button>
+    <div style="margin-top:8px;font-size:7px;color:#999;text-align:center">Your JH Games account works across all games</div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="admin-panel">
+  <h3>ADMIN</h3>
+  <button class="admin-btn" id="admin-close">Close</button>
+  <button class="admin-btn" data-admin="max-stats">Max Stats</button>
+  <button class="admin-btn" data-admin="coins-100">+100 Coins</button>
+  <button class="admin-btn" data-admin="coins-1000">+1000 Coins</button>
+  <button class="admin-btn" data-admin="coins-10000">+10000 Coins</button>
+  <button class="admin-btn" data-admin="unlock-jerry">Unlock Jerry</button>
+  <button class="admin-btn" data-admin="unlock-accessories">All Accessories</button>
+  <button class="admin-btn" data-admin="evolve">Evolve Pet</button>
+  <button class="admin-btn" data-admin="reset-pet">Reset Pet</button>
+  <button class="admin-btn" data-admin="unlock-achievements">All Achievements</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  PET PALS — Complete Virtual Pet Game
+// ═══════════════════════════════════════════════════
+
+const SPECIES = ['cat','dog','dragon','bunny','robot','alpaca'];
+const SPECIES_LABELS = {cat:'Cat',dog:'Dog',dragon:'Dragon',bunny:'Bunny',robot:'Robot',alpaca:'Jerry the Alpaca'};
+
+const ACCESSORIES = [
+  {id:'top_hat',name:'Top Hat',type:'head',cost:50},
+  {id:'crown',name:'Crown',type:'head',cost:100},
+  {id:'bow_tie',name:'Bow Tie',type:'neck',cost:30},
+  {id:'sunglasses',name:'Sunglasses',type:'face',cost:40},
+  {id:'cape',name:'Cape',type:'body',cost:80},
+  {id:'wizard_hat',name:'Wizard Hat',type:'head',cost:120},
+  {id:'flower',name:'Flower',type:'head',cost:20},
+  {id:'bandana',name:'Bandana',type:'neck',cost:25},
+  {id:'party_hat',name:'Party Hat',type:'head',cost:35},
+  {id:'angel_wings',name:'Angel Wings',type:'body',cost:150}
+];
+
+const ACHIEVEMENTS_DEF = [
+  {id:'first_feed',name:'First Feed',desc:'Feed your pet',icon:'\u2665'},
+  {id:'first_play',name:'First Play',desc:'Play with pet',icon:'\u263A'},
+  {id:'first_sleep',name:'First Sleep',desc:'Put pet to sleep',icon:'Z'},
+  {id:'name_tag',name:'Name Tag',desc:'Name your pet',icon:'\u270E'},
+  {id:'best_friends',name:'Best Friends',desc:'100 pet strokes',icon:'\u2764'},
+  {id:'fashion_icon',name:'Fashion Icon',desc:'Buy 5 accessories',icon:'\u2606'},
+  {id:'growing_up',name:'Growing Up',desc:'Reach teen stage',icon:'\u2191'},
+  {id:'all_grown',name:'All Grown Up',desc:'Reach adult stage',icon:'\u2605'},
+  {id:'rich',name:'Rich',desc:'Have 1000 coins',icon:'\u2733'},
+  {id:'game_master',name:'Game Master',desc:'Play 50 mini-games',icon:'\u265B'},
+  {id:'pet_collector',name:'Pet Collector',desc:'Own 3+ pets',icon:'\u2726'},
+  {id:'healthy',name:'Healthy',desc:'100 HP for 30 min',icon:'+'},
+  {id:'night_owl',name:'Night Owl',desc:'Play at midnight',icon:'\u263D'},
+  {id:'early_bird',name:'Early Bird',desc:'Play at 6 AM',icon:'\u2600'},
+  {id:'full_wardrobe',name:'Full Wardrobe',desc:'All accessories',icon:'\u2730'}
+];
+
+const ACTIONS = [
+  {id:'feed',label:'FEED',cooldown:30,fn:'doFeed',cost:5},
+  {id:'play',label:'PLAY',cooldown:60,fn:'doPlay'},
+  {id:'sleep',label:'SLEEP',cooldown:30,fn:'doSleep'},
+  {id:'medicine',label:'MEDS',cooldown:120,fn:'doMedicine'},
+  {id:'pet_stroke',label:'PET',cooldown:10,fn:'doPetStroke'},
+  {id:'clean',label:'CLEAN',cooldown:120,fn:'doClean'},
+  {id:'treat',label:'TREAT',cooldown:60,fn:'doTreat',cost:10}
+];
+
+// ── GAME STATE ──
+let gameState = {
+  pets: [],
+  activePetIndex: 0,
+  maxSlots: 1,
+  coins: 100,
+  ownedAccessories: [],
+  achievements: [],
+  miniGamesPlayed: 0,
+  petStrokes: 0,
+  healthFullSince: 0,
+  settings: { music: true, sfx: true },
+  lastSave: Date.now(),
+  adminUnlocked: false,
+  jerryUnlocked: false,
+  cloudUser: null,
+  cloudPin: null
+};
+
+let cooldowns = {};
+let particles = [];
+let currentAnim = 'idle'; // idle, eating, playing, sleeping, sick, happy, sad
+let animTimer = 0;
+let animFrame = 0;
+let sleepAnimTimer = 0;
+let evolveAnimTimer = 0;
+let lastFrameTime = 0;
+let gameLoopId = null;
+
+// ── AUDIO ──
+let audioCtx = null;
+let musicOsc = null;
+let musicGain = null;
+let musicPlaying = false;
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playNote(freq, duration, type='square', vol=0.08) {
+  if (!audioCtx || !gameState.settings.sfx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.value = vol;
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + duration);
+}
+
+function playSfx(name) {
+  if (!audioCtx || !gameState.settings.sfx) return;
+  const t = audioCtx.currentTime;
+  switch(name) {
+    case 'feed': playNote(330,0.1); setTimeout(()=>playNote(440,0.1),100); break;
+    case 'play': playNote(523,0.1); setTimeout(()=>playNote(659,0.1),80); setTimeout(()=>playNote(784,0.15),160); break;
+    case 'sleep': playNote(262,0.3,'sine',0.05); setTimeout(()=>playNote(247,0.4,'sine',0.04),300); break;
+    case 'pet': playNote(440,0.15,'sine',0.06); setTimeout(()=>playNote(494,0.15,'sine',0.05),100); break;
+    case 'achievement': playNote(523,0.1); setTimeout(()=>playNote(659,0.1),100); setTimeout(()=>playNote(784,0.1),200); setTimeout(()=>playNote(1047,0.2),300); break;
+    case 'buy': playNote(440,0.08); setTimeout(()=>playNote(554,0.08),60); setTimeout(()=>playNote(659,0.12),120); break;
+    case 'evolve': for(let i=0;i<6;i++) setTimeout(()=>playNote(440+i*80,0.12),i*100); break;
+    case 'meow': playNote(800,0.15,'sine',0.07); setTimeout(()=>playNote(600,0.2,'sine',0.05),150); break;
+    case 'bark': playNote(200,0.08,'square',0.06); setTimeout(()=>playNote(300,0.1,'square',0.07),100); break;
+    case 'roar': playNote(100,0.3,'sawtooth',0.06); break;
+    case 'squeak': playNote(1200,0.1,'sine',0.05); setTimeout(()=>playNote(1400,0.08,'sine',0.04),80); break;
+    case 'beep': playNote(880,0.08,'square',0.05); setTimeout(()=>playNote(1100,0.06,'square',0.04),100); break;
+    case 'baa': playNote(300,0.2,'triangle',0.06); setTimeout(()=>playNote(350,0.25,'triangle',0.05),200); break;
+    case 'mg_catch': playNote(660,0.08); break;
+    case 'mg_match': playNote(523,0.1); setTimeout(()=>playNote(784,0.15),100); break;
+    case 'mg_end': playNote(523,0.15); setTimeout(()=>playNote(392,0.15),150); setTimeout(()=>playNote(330,0.25),300); break;
+    case 'clean': playNote(600,0.06); setTimeout(()=>playNote(700,0.06),80); setTimeout(()=>playNote(800,0.06),160); break;
+    case 'medicine': playNote(440,0.1,'sine',0.06); setTimeout(()=>playNote(554,0.15,'sine',0.06),120); break;
+  }
+}
+
+let musicNotes = [262,294,330,349,392,349,330,294,262,330,392,440,392,330,294,330];
+let musicNoteIdx = 0;
+let musicInterval = null;
+
+function startMusic() {
+  if (!audioCtx || musicPlaying || !gameState.settings.music) return;
+  musicPlaying = true;
+  musicInterval = setInterval(() => {
+    if (!gameState.settings.music) { stopMusic(); return; }
+    playNote(musicNotes[musicNoteIdx % musicNotes.length], 0.25, 'sine', 0.02);
+    musicNoteIdx++;
+  }, 400);
+}
+
+function stopMusic() {
+  musicPlaying = false;
+  if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+}
+
+// ── HELPERS ──
+function activePet() { return gameState.pets[gameState.activePetIndex]; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('#start-screen,#name-screen,#game-screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function toggleOverlay(id, show) {
+  document.getElementById(id).classList.toggle('active', show);
+}
+
+// close buttons
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    toggleOverlay(btn.dataset.close, false);
+    // If closing login overlay, ensure start screen is visible when no pets exist
+    if (btn.dataset.close === 'login-overlay' && gameState.pets.length === 0) {
+      initStartScreen();
+      showScreen('start-screen');
+    }
+  });
+});
+
+// ── PET DRAWING ENGINE ──
+function drawPixelPet(ctx, species, w, h, stage, anim, frame, equipped) {
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2;
+  const cy = h / 2;
+  const scale = stage === 'baby' ? 0.7 : stage === 'teen' ? 0.85 : 1.0;
+  const bounce = anim === 'idle' ? Math.sin(frame * 0.06) * 4 :
+                 anim === 'happy' ? Math.sin(frame * 0.1) * 8 :
+                 anim === 'playing' ? Math.sin(frame * 0.15) * 12 :
+                 anim === 'sad' ? Math.sin(frame * 0.03) * 2 : 0;
+  const oy = bounce;
+
+  ctx.save();
+  ctx.translate(cx, cy + oy);
+  ctx.scale(scale, scale);
+
+  // sick tint
+  if (anim === 'sick') {
+    ctx.globalAlpha = 0.85;
+  }
+
+  switch (species) {
+    case 'cat': drawCat(ctx, anim, frame); break;
+    case 'dog': drawDog(ctx, anim, frame); break;
+    case 'dragon': drawDragon(ctx, anim, frame); break;
+    case 'bunny': drawBunny(ctx, anim, frame); break;
+    case 'robot': drawRobot(ctx, anim, frame); break;
+    case 'alpaca': drawAlpaca(ctx, anim, frame); break;
+  }
+
+  ctx.globalAlpha = 1;
+
+  // accessories
+  if (equipped) {
+    if (equipped.body) drawAccessoryBody(ctx, equipped.body, species);
+    if (equipped.neck) drawAccessoryNeck(ctx, equipped.neck, species);
+    if (equipped.face) drawAccessoryFace(ctx, equipped.face, species);
+    if (equipped.head) drawAccessoryHead(ctx, equipped.head, species);
+  }
+
+  ctx.restore();
+
+  // sleeping Z's
+  if (anim === 'sleeping') {
+    const zPhase = (frame * 0.03) % 1;
+    for (let i = 0; i < 3; i++) {
+      const zp = (zPhase + i * 0.33) % 1;
+      ctx.fillStyle = `rgba(150,180,255,${1 - zp})`;
+      ctx.font = `${12 + zp * 10}px 'Press Start 2P', monospace`;
+      ctx.fillText('Z', cx + 40 + i * 10, cy - 40 - zp * 60);
+    }
+  }
+
+  // sick swirls
+  if (anim === 'sick') {
+    ctx.strokeStyle = '#66bb6a';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      const a = frame * 0.05 + i * 2.1;
+      const sx = cx - 30 + i * 30 + Math.cos(a) * 8;
+      const sy = cy - 70 + Math.sin(a * 2) * 5;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 6, a, a + 3);
+      ctx.stroke();
+    }
+  }
+
+  // sad tear
+  if (anim === 'sad') {
+    const tearY = (frame * 0.5) % 30;
+    ctx.fillStyle = '#4fc3f7';
+    ctx.beginPath();
+    ctx.ellipse(cx + 18, cy - 20 + tearY, 3, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // happy sparkles
+  if (anim === 'happy') {
+    for (let i = 0; i < 4; i++) {
+      const sa = frame * 0.04 + i * 1.57;
+      const sx = cx + Math.cos(sa) * 60;
+      const sy = cy + Math.sin(sa) * 50 - 20;
+      drawSparkle(ctx, sx, sy, 4 + Math.sin(frame * 0.1 + i) * 2);
+    }
+  }
+}
+
+function drawSparkle(ctx, x, y, r) {
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2;
+    ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    ctx.lineTo(x + Math.cos(a + Math.PI / 4) * r * 0.3, y + Math.sin(a + Math.PI / 4) * r * 0.3);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+// ── INDIVIDUAL PET DRAWINGS ──
+function drawCat(ctx, anim, frame) {
+  // body
+  ctx.fillStyle = '#ff9944';
+  ctx.beginPath(); ctx.ellipse(0, 20, 35, 30, 0, 0, Math.PI*2); ctx.fill();
+  // head
+  ctx.fillStyle = '#ffaa55';
+  ctx.beginPath(); ctx.arc(0, -20, 30, 0, Math.PI*2); ctx.fill();
+  // ears
+  ctx.fillStyle = '#ff9944';
+  ctx.beginPath(); ctx.moveTo(-22,-42); ctx.lineTo(-12,-18); ctx.lineTo(-32,-22); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(22,-42); ctx.lineTo(12,-18); ctx.lineTo(32,-22); ctx.fill();
+  // inner ears
+  ctx.fillStyle = '#ffccaa';
+  ctx.beginPath(); ctx.moveTo(-21,-38); ctx.lineTo(-14,-22); ctx.lineTo(-28,-24); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(21,-38); ctx.lineTo(14,-22); ctx.lineTo(28,-24); ctx.fill();
+  // eyes
+  if (anim === 'sleeping') {
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-14,-24); ctx.lineTo(-6,-20); ctx.lineTo(-14,-18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14,-24); ctx.lineTo(6,-20); ctx.lineTo(14,-18); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.ellipse(-10, -22, 4, 5, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(10, -22, 4, 5, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-9, -23, 1.5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(11, -23, 1.5, 0, Math.PI*2); ctx.fill();
+  }
+  // nose & mouth
+  ctx.fillStyle = '#ff6b9d';
+  ctx.beginPath(); ctx.moveTo(0,-12); ctx.lineTo(-3,-9); ctx.lineTo(3,-9); ctx.fill();
+  if (anim === 'eating') {
+    ctx.beginPath(); ctx.ellipse(0, -5, 6, 5, 0, 0, Math.PI); ctx.fill();
+  } else {
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(0,-5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-4,-5,4,0,Math.PI*0.6); ctx.stroke();
+    ctx.beginPath(); ctx.arc(4,-5,4,Math.PI*0.4,Math.PI); ctx.stroke();
+  }
+  // whiskers
+  ctx.strokeStyle = '#ddd'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(-15,-12); ctx.lineTo(-35,-15); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-15,-8); ctx.lineTo(-35,-6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(15,-12); ctx.lineTo(35,-15); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(15,-8); ctx.lineTo(35,-6); ctx.stroke();
+  // tail
+  const tailSwing = Math.sin(frame * 0.08) * 15;
+  ctx.strokeStyle = '#ff9944'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(30, 20);
+  ctx.quadraticCurveTo(50 + tailSwing, 0, 45 + tailSwing, -15);
+  ctx.stroke();
+  // feet
+  ctx.fillStyle = '#ffaa55';
+  ctx.beginPath(); ctx.ellipse(-15, 48, 10, 6, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(15, 48, 10, 6, 0, 0, Math.PI*2); ctx.fill();
+}
+
+function drawDog(ctx, anim, frame) {
+  // body
+  ctx.fillStyle = '#c68642';
+  ctx.beginPath(); ctx.ellipse(0, 20, 38, 32, 0, 0, Math.PI*2); ctx.fill();
+  // belly
+  ctx.fillStyle = '#deb887';
+  ctx.beginPath(); ctx.ellipse(0, 28, 22, 18, 0, 0, Math.PI*2); ctx.fill();
+  // head
+  ctx.fillStyle = '#c68642';
+  ctx.beginPath(); ctx.arc(0, -20, 32, 0, Math.PI*2); ctx.fill();
+  // floppy ears
+  const earFlop = Math.sin(frame * 0.05) * 3;
+  ctx.fillStyle = '#8B5E3C';
+  ctx.beginPath(); ctx.ellipse(-28, -10 + earFlop, 12, 22, -0.2, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(28, -10 + earFlop, 12, 22, 0.2, 0, Math.PI*2); ctx.fill();
+  // eyes
+  if (anim === 'sleeping') {
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(-10, -22, 5, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.arc(10, -22, 5, Math.PI, 0); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.arc(-10, -22, 5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(10, -22, 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-9, -23, 2, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(11, -23, 2, 0, Math.PI*2); ctx.fill();
+  }
+  // nose
+  ctx.fillStyle = '#333';
+  ctx.beginPath(); ctx.ellipse(0, -10, 6, 5, 0, 0, Math.PI*2); ctx.fill();
+  // tongue
+  if (anim !== 'sleeping') {
+    ctx.fillStyle = '#ff6b9d';
+    const tongueLen = anim === 'eating' ? 18 : 10 + Math.sin(frame*0.07)*3;
+    ctx.beginPath(); ctx.ellipse(0, -2 + tongueLen/2, 5, tongueLen/2, 0, 0, Math.PI*2); ctx.fill();
+  }
+  // tail
+  const wagAngle = Math.sin(frame * 0.12) * 0.5;
+  ctx.save(); ctx.translate(35, 10); ctx.rotate(wagAngle - 0.5);
+  ctx.fillStyle = '#c68642';
+  ctx.beginPath(); ctx.ellipse(0, -15, 6, 18, 0, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+  // feet
+  ctx.fillStyle = '#8B5E3C';
+  ctx.beginPath(); ctx.ellipse(-16, 50, 11, 7, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(16, 50, 11, 7, 0, 0, Math.PI*2); ctx.fill();
+}
+
+function drawDragon(ctx, anim, frame) {
+  // wings
+  const wingFlap = Math.sin(frame * 0.08) * 10;
+  ctx.fillStyle = '#4CAF50aa';
+  ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-65, -30 + wingFlap); ctx.lineTo(-50, -5); ctx.lineTo(-65, -10 + wingFlap); ctx.lineTo(-40, 10); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(65, -30 + wingFlap); ctx.lineTo(50, -5); ctx.lineTo(65, -10 + wingFlap); ctx.lineTo(40, 10); ctx.closePath(); ctx.fill();
+  // body
+  ctx.fillStyle = '#4CAF50';
+  ctx.beginPath(); ctx.ellipse(0, 20, 32, 28, 0, 0, Math.PI*2); ctx.fill();
+  // belly
+  ctx.fillStyle = '#A5D6A7';
+  ctx.beginPath(); ctx.ellipse(0, 25, 18, 18, 0, 0, Math.PI*2); ctx.fill();
+  // head
+  ctx.fillStyle = '#4CAF50';
+  ctx.beginPath(); ctx.arc(0, -18, 28, 0, Math.PI*2); ctx.fill();
+  // horns
+  ctx.fillStyle = '#ff5722';
+  ctx.beginPath(); ctx.moveTo(-12,-42); ctx.lineTo(-8,-20); ctx.lineTo(-18,-25); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(12,-42); ctx.lineTo(8,-20); ctx.lineTo(18,-25); ctx.fill();
+  // eyes
+  if (anim === 'sleeping') {
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(-10, -20, 4, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.arc(10, -20, 4, Math.PI, 0); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#ff5722';
+    ctx.beginPath(); ctx.ellipse(-10, -20, 5, 6, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.ellipse(-10, -20, 2, 5, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ff5722';
+    ctx.beginPath(); ctx.ellipse(10, -20, 5, 6, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.ellipse(10, -20, 2, 5, 0, 0, Math.PI*2); ctx.fill();
+  }
+  // snout
+  ctx.fillStyle = '#388E3C';
+  ctx.beginPath(); ctx.ellipse(0, -6, 10, 7, 0, 0, Math.PI*2); ctx.fill();
+  // nostrils
+  ctx.fillStyle = '#333';
+  ctx.beginPath(); ctx.arc(-4,-6,2,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(4,-6,2,0,Math.PI*2); ctx.fill();
+  // flame tail
+  if (anim === 'eating') {
+    ctx.fillStyle = '#ff5722';
+    ctx.beginPath(); ctx.ellipse(0, -1, 8, 5, 0, 0, Math.PI); ctx.fill();
+  }
+  // tail with flame
+  ctx.strokeStyle = '#4CAF50'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  const tailX = 35 + Math.sin(frame * 0.06) * 5;
+  ctx.beginPath(); ctx.moveTo(28, 30); ctx.quadraticCurveTo(50, 40, tailX, 20); ctx.stroke();
+  // flame on tail tip
+  const flameFlicker = Math.sin(frame * 0.15) * 4;
+  ctx.fillStyle = '#ff5722';
+  ctx.beginPath(); ctx.moveTo(tailX, 20); ctx.lineTo(tailX-5, 10+flameFlicker); ctx.lineTo(tailX+2, 14+flameFlicker); ctx.lineTo(tailX+6, 8+flameFlicker); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffab00';
+  ctx.beginPath(); ctx.moveTo(tailX, 20); ctx.lineTo(tailX-3, 14+flameFlicker); ctx.lineTo(tailX+4, 12+flameFlicker); ctx.closePath(); ctx.fill();
+  // feet
+  ctx.fillStyle = '#388E3C';
+  ctx.beginPath(); ctx.ellipse(-14, 46, 10, 7, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(14, 46, 10, 7, 0, 0, Math.PI*2); ctx.fill();
+}
+
+function drawBunny(ctx, anim, frame) {
+  // ears
+  const earTwitch = Math.sin(frame * 0.04) * 3;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.ellipse(-12, -55 + earTwitch, 8, 25, -0.1, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(12, -55 - earTwitch, 8, 25, 0.1, 0, Math.PI*2); ctx.fill();
+  // inner ears
+  ctx.fillStyle = '#ffb6c1';
+  ctx.beginPath(); ctx.ellipse(-12, -55 + earTwitch, 4, 18, -0.1, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(12, -55 - earTwitch, 4, 18, 0.1, 0, Math.PI*2); ctx.fill();
+  // body
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.ellipse(0, 22, 34, 30, 0, 0, Math.PI*2); ctx.fill();
+  // head
+  ctx.beginPath(); ctx.arc(0, -18, 28, 0, Math.PI*2); ctx.fill();
+  // cheeks
+  ctx.fillStyle = '#ffb6c1';
+  ctx.beginPath(); ctx.ellipse(-22, -10, 8, 6, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(22, -10, 8, 6, 0, 0, Math.PI*2); ctx.fill();
+  // eyes
+  if (anim === 'sleeping') {
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(-10, -20, 5, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.arc(10, -20, 5, Math.PI, 0); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#ff6b9d';
+    ctx.beginPath(); ctx.arc(-10, -20, 6, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.arc(-10, -20, 4, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ff6b9d';
+    ctx.beginPath(); ctx.arc(10, -20, 6, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.arc(10, -20, 4, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-9, -21, 2, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(11, -21, 2, 0, Math.PI*2); ctx.fill();
+  }
+  // nose
+  ctx.fillStyle = '#ff6b9d';
+  ctx.beginPath(); ctx.ellipse(0, -10, 4, 3, 0, 0, Math.PI*2); ctx.fill();
+  // mouth
+  if (anim === 'eating') {
+    ctx.beginPath(); ctx.arc(0, -6, 5, 0, Math.PI); ctx.fill();
+  } else {
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0,-7); ctx.lineTo(0,-4); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-3,-4,3,0,Math.PI*0.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(3,-4,3,Math.PI*0.5,Math.PI); ctx.stroke();
+  }
+  // buck teeth
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1;
+  ctx.fillRect(-4, -5, 3, 5); ctx.strokeRect(-4, -5, 3, 5);
+  ctx.fillRect(1, -5, 3, 5); ctx.strokeRect(1, -5, 3, 5);
+  // fluffy tail
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(32, 25, 10, 0, Math.PI*2); ctx.fill();
+  // feet
+  ctx.fillStyle = '#ffb6c1';
+  ctx.beginPath(); ctx.ellipse(-14, 50, 12, 7, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(14, 50, 12, 7, 0, 0, Math.PI*2); ctx.fill();
+}
+
+function drawRobot(ctx, anim, frame) {
+  // antenna
+  ctx.strokeStyle = '#888'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, -50); ctx.lineTo(0, -38); ctx.stroke();
+  const antBlink = Math.sin(frame * 0.1) > 0 ? '#ff0' : '#f00';
+  ctx.fillStyle = antBlink;
+  ctx.beginPath(); ctx.arc(0, -52, 5, 0, Math.PI*2); ctx.fill();
+  // head (square)
+  ctx.fillStyle = '#aab';
+  ctx.fillRect(-28, -38, 56, 45);
+  ctx.fillStyle = '#889';
+  ctx.fillRect(-25, -35, 50, 39);
+  // screen face
+  ctx.fillStyle = '#0a1628';
+  ctx.fillRect(-20, -30, 40, 28);
+  // eyes on screen
+  if (anim === 'sleeping') {
+    ctx.strokeStyle = '#4fc3f7'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-12,-18); ctx.lineTo(-6,-14); ctx.lineTo(-12,-10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12,-18); ctx.lineTo(6,-14); ctx.lineTo(12,-10); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#4fc3f7';
+    ctx.fillRect(-14, -24, 8, 8);
+    ctx.fillRect(6, -24, 8, 8);
+    // pupils
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(-12, -22, 3, 3);
+    ctx.fillRect(8, -22, 3, 3);
+  }
+  // mouth
+  if (anim === 'eating') {
+    ctx.fillStyle = '#4fc3f7';
+    ctx.fillRect(-8, -10, 16, 6);
+  } else {
+    ctx.fillStyle = '#4fc3f7';
+    for (let i = 0; i < 5; i++) ctx.fillRect(-10 + i*5, -8, 3, 3);
+  }
+  // body
+  ctx.fillStyle = '#aab';
+  ctx.fillRect(-24, 8, 48, 36);
+  ctx.fillStyle = '#889';
+  ctx.fillRect(-20, 12, 40, 28);
+  // chest light
+  const chestColor = Math.sin(frame*0.08) > 0 ? '#ff6b9d' : '#4fc3f7';
+  ctx.fillStyle = chestColor;
+  ctx.beginPath(); ctx.arc(0, 26, 6, 0, Math.PI*2); ctx.fill();
+  // arms
+  ctx.fillStyle = '#aab';
+  const armSwing = Math.sin(frame * 0.06) * 5;
+  ctx.fillRect(-34, 12 + armSwing, 10, 24);
+  ctx.fillRect(24, 12 - armSwing, 10, 24);
+  // hands
+  ctx.fillStyle = '#889';
+  ctx.beginPath(); ctx.arc(-29, 38 + armSwing, 6, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(29, 38 - armSwing, 6, 0, Math.PI*2); ctx.fill();
+  // feet
+  ctx.fillStyle = '#889';
+  ctx.fillRect(-20, 44, 14, 8);
+  ctx.fillRect(6, 44, 14, 8);
+}
+
+function drawAlpaca(ctx, anim, frame) {
+  // body (fluffy, BLUE)
+  ctx.fillStyle = '#88bbff';
+  ctx.beginPath(); ctx.ellipse(0, 25, 40, 32, 0, 0, Math.PI*2); ctx.fill();
+  // extra fluff
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    ctx.beginPath(); ctx.arc(Math.cos(a)*32, 25 + Math.sin(a)*24, 12, 0, Math.PI*2); ctx.fill();
+  }
+  // neck
+  ctx.fillStyle = '#88bbff';
+  ctx.fillRect(-12, -35, 24, 50);
+  // fluffy neck
+  for (let y = -30; y < 15; y += 8) {
+    ctx.beginPath(); ctx.arc(-10 + Math.sin(y*0.2)*3, y, 14, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(10 + Math.sin(y*0.2+1)*3, y, 14, 0, Math.PI*2); ctx.fill();
+  }
+  // head
+  ctx.beginPath(); ctx.ellipse(0, -45, 22, 20, 0, 0, Math.PI*2); ctx.fill();
+  // ears
+  ctx.beginPath(); ctx.ellipse(-16, -62, 5, 12, -0.3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(16, -62, 5, 12, 0.3, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#ffb6c1';
+  ctx.beginPath(); ctx.ellipse(-16, -62, 3, 8, -0.3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(16, -62, 3, 8, 0.3, 0, Math.PI*2); ctx.fill();
+  // cheeks (pink!)
+  ctx.fillStyle = '#ffb6c1';
+  ctx.beginPath(); ctx.ellipse(-20, -38, 8, 6, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(20, -38, 8, 6, 0, 0, Math.PI*2); ctx.fill();
+  // eyes
+  if (anim === 'sleeping') {
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(-8, -48, 4, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.arc(8, -48, 4, Math.PI, 0); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.arc(-8, -48, 4, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(8, -48, 4, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-7, -49, 1.5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(9, -49, 1.5, 0, Math.PI*2); ctx.fill();
+  }
+  // derpy smile
+  if (anim === 'eating') {
+    ctx.fillStyle = '#ff6b9d';
+    ctx.beginPath(); ctx.ellipse(0, -36, 7, 5, 0, 0, Math.PI); ctx.fill();
+  } else {
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-8, -38);
+    ctx.quadraticCurveTo(-4, -32, 0, -36);
+    ctx.quadraticCurveTo(4, -32, 8, -38);
+    ctx.stroke();
+  }
+  // tiny legs
+  ctx.fillStyle = '#DDD0B8';
+  ctx.fillRect(-22, 50, 8, 16);
+  ctx.fillRect(-8, 50, 8, 16);
+  ctx.fillRect(8, 50, 8, 16);
+  ctx.fillRect(22, 50, 8, 16);
+  // hooves
+  ctx.fillStyle = '#888';
+  ctx.fillRect(-22, 62, 8, 4);
+  ctx.fillRect(-8, 62, 8, 4);
+  ctx.fillRect(8, 62, 8, 4);
+  ctx.fillRect(22, 62, 8, 4);
+  // fluffy tail
+  ctx.fillStyle = '#FFF8E7';
+  ctx.beginPath(); ctx.arc(38, 30, 10, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(42, 25, 7, 0, Math.PI*2); ctx.fill();
+}
+
+// ── ACCESSORY DRAWING ──
+function drawAccessoryHead(ctx, accId, species) {
+  const headY = species === 'alpaca' ? -65 : species === 'robot' ? -52 : -48;
+  switch(accId) {
+    case 'top_hat':
+      ctx.fillStyle = '#222';
+      ctx.fillRect(-15, headY - 25, 30, 5);
+      ctx.fillRect(-10, headY - 50, 20, 25);
+      ctx.fillStyle = '#ff6b9d';
+      ctx.fillRect(-10, headY - 30, 20, 4);
+      break;
+    case 'crown':
+      ctx.fillStyle = '#ffd700';
+      ctx.fillRect(-14, headY - 10, 28, 8);
+      ctx.beginPath();
+      ctx.moveTo(-14,headY-10); ctx.lineTo(-10,headY-22); ctx.lineTo(-6,headY-10);
+      ctx.lineTo(0,headY-25); ctx.lineTo(6,headY-10);
+      ctx.lineTo(10,headY-22); ctx.lineTo(14,headY-10);
+      ctx.fill();
+      ctx.fillStyle = '#ff0000';
+      ctx.beginPath(); ctx.arc(0, headY-18, 3, 0, Math.PI*2); ctx.fill();
+      break;
+    case 'wizard_hat':
+      ctx.fillStyle = '#6a0dad';
+      ctx.beginPath();
+      ctx.moveTo(-18, headY); ctx.lineTo(0, headY-40); ctx.lineTo(18, headY);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffd700';
+      ctx.fillRect(-18, headY-4, 36, 5);
+      drawSparkle(ctx, 5, headY-25, 3);
+      break;
+    case 'flower':
+      ctx.fillStyle = '#ff6b9d';
+      for(let i=0;i<5;i++){
+        const a=i*Math.PI*2/5;
+        ctx.beginPath(); ctx.arc(-20+Math.cos(a)*5, headY+Math.sin(a)*5, 4, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.fillStyle='#ffd700';
+      ctx.beginPath(); ctx.arc(-20,headY,3,0,Math.PI*2); ctx.fill();
+      break;
+    case 'party_hat':
+      ctx.fillStyle = '#ff6b9d';
+      ctx.beginPath();
+      ctx.moveTo(-12,headY); ctx.lineTo(0,headY-30); ctx.lineTo(12,headY);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#4fc3f7';
+      for(let i=0;i<3;i++) ctx.fillRect(-8+i*6, headY-8-i*8, 4, 3);
+      ctx.fillStyle = '#ffd700';
+      ctx.beginPath(); ctx.arc(0,headY-30,4,0,Math.PI*2); ctx.fill();
+      break;
+  }
+}
+
+function drawAccessoryFace(ctx, accId, species) {
+  const eyeY = species === 'alpaca' ? -48 : species === 'robot' ? -20 : -22;
+  if (accId === 'sunglasses') {
+    ctx.fillStyle = '#111';
+    ctx.fillRect(-20, eyeY-4, 16, 10);
+    ctx.fillRect(4, eyeY-4, 16, 10);
+    ctx.fillRect(-4, eyeY, 8, 3);
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.strokeRect(-20, eyeY-4, 16, 10);
+    ctx.strokeRect(4, eyeY-4, 16, 10);
+  }
+}
+
+function drawAccessoryNeck(ctx, accId, species) {
+  const neckY = species === 'alpaca' ? -30 : species === 'robot' ? 6 : 0;
+  if (accId === 'bow_tie') {
+    ctx.fillStyle = '#ff0000';
+    ctx.beginPath();
+    ctx.moveTo(0,neckY); ctx.lineTo(-12,neckY-8); ctx.lineTo(-12,neckY+8); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0,neckY); ctx.lineTo(12,neckY-8); ctx.lineTo(12,neckY+8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#cc0000';
+    ctx.beginPath(); ctx.arc(0,neckY,3,0,Math.PI*2); ctx.fill();
+  } else if (accId === 'bandana') {
+    ctx.fillStyle = '#2196F3';
+    ctx.beginPath();
+    ctx.moveTo(-20,neckY-3); ctx.lineTo(20,neckY-3);
+    ctx.lineTo(15,neckY+5); ctx.lineTo(0,neckY+12); ctx.lineTo(-15,neckY+5);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#1976D2';
+    ctx.fillRect(-15,neckY-3,30,3);
+  }
+}
+
+function drawAccessoryBody(ctx, accId, species) {
+  if (accId === 'cape') {
+    ctx.fillStyle = '#ff000088';
+    ctx.beginPath();
+    ctx.moveTo(-20, -5); ctx.lineTo(-30, 55); ctx.lineTo(30, 55); ctx.lineTo(20, -5);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#cc000088';
+    ctx.beginPath();
+    ctx.moveTo(-25, 55); ctx.quadraticCurveTo(0, 65, 25, 55);
+    ctx.lineTo(30, 55); ctx.lineTo(-30, 55); ctx.closePath(); ctx.fill();
+  } else if (accId === 'angel_wings') {
+    ctx.fillStyle = '#ffffff88';
+    ctx.beginPath(); ctx.moveTo(-25, 5); ctx.quadraticCurveTo(-55, -20, -50, 10);
+    ctx.quadraticCurveTo(-55, 0, -45, 20); ctx.quadraticCurveTo(-40, 30, -25, 20); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(25, 5); ctx.quadraticCurveTo(55, -20, 50, 10);
+    ctx.quadraticCurveTo(55, 0, 45, 20); ctx.quadraticCurveTo(40, 30, 25, 20); ctx.closePath(); ctx.fill();
+  }
+}
+
+// ── PARTICLES ──
+function spawnParticle(x, y, type) {
+  particles.push({
+    x, y, vx: (Math.random()-0.5)*3, vy: -Math.random()*3-1,
+    life: 1, type, size: 4 + Math.random()*4
+  });
+}
+
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.05;
+    p.life -= dt * 0.001;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+
+function drawParticles(ctx) {
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.life);
+    if (p.type === 'heart') {
+      ctx.fillStyle = '#ff6b9d';
+      ctx.font = `${p.size * 3}px serif`;
+      ctx.fillText('\u2665', p.x, p.y);
+    } else if (p.type === 'sparkle') {
+      drawSparkle(ctx, p.x, p.y, p.size);
+    } else if (p.type === 'star') {
+      ctx.fillStyle = '#ffd700';
+      ctx.font = `${p.size * 2}px serif`;
+      ctx.fillText('\u2733', p.x, p.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ── INIT START SCREEN ──
+function initStartScreen() {
+  const grid = document.getElementById('pet-grid');
+  grid.innerHTML = '';
+  SPECIES.forEach(sp => {
+    // Hide Jerry completely unless admin unlocked
+    if (sp === 'alpaca' && !gameState.jerryUnlocked) return;
+    const div = document.createElement('div');
+    div.className = 'pet-option';
+    div.dataset.species = sp;
+    const c = document.createElement('canvas');
+    c.width = 120; c.height = 120;
+    const ctx = c.getContext('2d');
+    drawPixelPet(ctx, sp, 120, 120, 'baby', 'idle', 0, null);
+    div.appendChild(c);
+    const lbl = document.createElement('div');
+    lbl.className = 'pet-label';
+    lbl.textContent = SPECIES_LABELS[sp];
+    div.appendChild(lbl);
+    div.addEventListener('click', () => {
+      if (div.classList.contains('locked')) return;
+      document.querySelectorAll('.pet-option').forEach(o=>o.classList.remove('selected'));
+      div.classList.add('selected');
+      selectedSpecies = sp;
+      document.getElementById('btn-choose-pet').disabled = false;
+    });
+    grid.appendChild(div);
+  });
+}
+
+let selectedSpecies = null;
+
+document.getElementById('btn-choose-pet').addEventListener('click', () => {
+  if (!selectedSpecies) return;
+  showScreen('name-screen');
+  const ctx = document.getElementById('name-preview').getContext('2d');
+  drawPixelPet(ctx, selectedSpecies, 120, 120, 'baby', 'idle', 0, null);
+});
+
+document.getElementById('btn-adopt').addEventListener('click', () => {
+  const name = document.getElementById('name-input').value.trim();
+  if (!name) { showToast('Enter a name!'); return; }
+  initAudio();
+  const newPet = {
+    name,
+    species: selectedSpecies,
+    hunger: 80,
+    happiness: 70,
+    energy: 90,
+    health: 100,
+    stage: 'baby',
+    playTime: 0,
+    coins: 0,
+    accessories: [],
+    equipped: { head: null, face: null, neck: null, body: null },
+    born: Date.now()
+  };
+  if (gameState.pets.length === 0) {
+    // First pet uses the global starting coins; don't double-count
+    newPet.coins = 0;
+  }
+  gameState.pets.push(newPet);
+  gameState.activePetIndex = gameState.pets.length - 1;
+  checkAchievement('name_tag');
+  if (gameState.pets.length >= 3) checkAchievement('pet_collector');
+  saveLocal();
+  startGame();
+});
+
+// ── GAME LOOP ──
+function startGame() {
+  showScreen('game-screen');
+  updateHUD();
+  buildActionBar();
+  startMusic();
+  lastFrameTime = performance.now();
+  if (!gameLoopId) gameLoop();
+  autoSaveInterval();
+  decayInterval();
+}
+
+let _decayInt = null, _autoSaveInt = null;
+
+function decayInterval() {
+  if (_decayInt) clearInterval(_decayInt);
+  _decayInt = setInterval(() => {
+    const pet = activePet();
+    if (!pet) return;
+    // Decay per tick (every 60s = 1 minute). Rates are per hour, so /60
+    pet.hunger = Math.max(0, pet.hunger - 5/60);
+    pet.happiness = Math.max(0, pet.happiness - 3/60);
+    pet.energy = Math.max(0, pet.energy - 4/60);
+    if (pet.hunger < 20 || pet.happiness < 20) {
+      pet.health = Math.max(0, pet.health - 2/60);
+    }
+    // inactive pets decay at 50%
+    gameState.pets.forEach((p, i) => {
+      if (i === gameState.activePetIndex) return;
+      p.hunger = Math.max(0, p.hunger - 2.5/60);
+      p.happiness = Math.max(0, p.happiness - 1.5/60);
+      p.energy = Math.max(0, p.energy - 2/60);
+      if (p.hunger < 20 || p.happiness < 20) p.health = Math.max(0, p.health - 1/60);
+    });
+    // playtime tracking (in minutes)
+    pet.playTime += 1;
+    checkGrowth();
+    // health full tracking
+    if (pet.health >= 100) {
+      if (!gameState.healthFullSince) gameState.healthFullSince = Date.now();
+      else if (Date.now() - gameState.healthFullSince >= 30*60000) checkAchievement('healthy');
+    } else {
+      gameState.healthFullSince = 0;
+    }
+    // time-based achievements
+    const hour = new Date().getHours();
+    if (hour === 0) checkAchievement('night_owl');
+    if (hour === 6) checkAchievement('early_bird');
+    // coins check
+    if (getTotalCoins() >= 1000) checkAchievement('rich');
+    updateHUD();
+  }, 60000); // every minute
+}
+
+function autoSaveInterval() {
+  if (_autoSaveInt) clearInterval(_autoSaveInt);
+  _autoSaveInt = setInterval(() => {
+    saveLocal();
+    if (gameState.cloudUser) cloudSave();
+  }, 60000);
+}
+
+function gameLoop(ts) {
+  gameLoopId = requestAnimationFrame(gameLoop);
+  if (!ts) ts = performance.now();
+  const dt = ts - lastFrameTime;
+  lastFrameTime = ts;
+  animFrame++;
+
+  const pet = activePet();
+  if (!pet) return;
+
+  // determine mood animation
+  if (sleepAnimTimer > 0) {
+    sleepAnimTimer -= dt;
+    currentAnim = 'sleeping';
+  } else if (evolveAnimTimer > 0) {
+    evolveAnimTimer -= dt;
+    currentAnim = 'happy';
+  } else {
+    currentAnim = getMoodAnim(pet);
+  }
+
+  // draw pet
+  const canvas = document.getElementById('pet-canvas');
+  const ctx = canvas.getContext('2d');
+  drawPixelPet(ctx, pet.species, 400, 400, pet.stage, currentAnim, animFrame, pet.equipped);
+
+  // particles
+  updateParticles(dt);
+  drawParticles(ctx);
+
+  // update mood label
+  document.getElementById('mood-label').textContent = getMoodText(pet);
+}
+
+function getMoodAnim(pet) {
+  if (pet.health < 40) return 'sick';
+  if (pet.energy < 20) return 'idle'; // tired
+  if (pet.hunger < 20) return 'sad';
+  if (pet.happiness < 20) return 'sad';
+  if (pet.happiness > 70 && pet.hunger > 60 && pet.energy > 60 && pet.health > 70) return 'happy';
+  return 'idle';
+}
+
+function getMoodText(pet) {
+  if (pet.health < 40) return 'Sick...';
+  if (pet.energy < 20) return 'Tired...';
+  if (pet.hunger < 20) return 'Hungry!';
+  if (pet.happiness < 20) return 'Sad...';
+  if (pet.happiness > 70 && pet.hunger > 60) return 'Happy!';
+  return 'Content';
+}
+
+// ── HUD ──
+function updateHUD() {
+  const pet = activePet();
+  if (!pet) return;
+  document.getElementById('coin-count').textContent = getTotalCoins();
+  document.getElementById('pet-name-label').textContent = pet.name;
+  document.getElementById('pet-stage-label').textContent = pet.stage.charAt(0).toUpperCase() + pet.stage.slice(1);
+
+  const stats = ['hunger','happiness','energy','health'];
+  stats.forEach(s => {
+    const val = Math.round(pet[s]);
+    document.getElementById('bar-' + s).style.height = val + '%';
+    document.getElementById('val-' + s).textContent = val;
+  });
+}
+
+function getTotalCoins() {
+  // coins stored globally
+  let c = gameState.coins;
+  gameState.pets.forEach(p => c += (p.coins || 0));
+  return c;
+}
+
+function spendCoins(amount) {
+  // spend from active pet first, then global
+  const pet = activePet();
+  if (!pet) {
+    if (gameState.coins >= amount) { gameState.coins -= amount; return true; }
+    return false;
+  }
+  if (pet.coins >= amount) { pet.coins -= amount; return true; }
+  const total = getTotalCoins();
+  if (total < amount) return false;
+  let remaining = amount - pet.coins;
+  pet.coins = 0;
+  gameState.coins -= remaining;
+  return true;
+}
+
+function addCoins(amount) {
+  const pet = activePet();
+  if (pet) pet.coins += amount;
+  else gameState.coins += amount;
+}
+
+// ── ACTIONS ──
+function buildActionBar() {
+  const bar = document.getElementById('action-bar');
+  bar.innerHTML = '';
+  ACTIONS.forEach(a => {
+    const btn = document.createElement('button');
+    btn.className = 'action-btn';
+    btn.id = 'btn-' + a.id;
+    btn.dataset.action = a.id === 'pet_stroke' ? 'pet' : a.id;
+    btn.innerHTML = a.label + (a.cost ? `<span class="cost-text">${a.cost}&#9733;</span>` : '');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (cooldowns[a.id]) { showToast('Cooldown! Wait...'); return; }
+      if (!activePet()) { showToast('No pet selected!'); return; }
+      let result;
+      try { result = window[a.fn](); } catch(err) { console.error(err); }
+      // If action returned false, don't start cooldown (e.g. medicine on healthy pet)
+      if (result !== false) startCooldown(a.id, a.cooldown);
+    });
+    bar.appendChild(btn);
+  });
+}
+
+function startCooldown(id, seconds) {
+  const btn = document.getElementById('btn-' + id);
+  cooldowns[id] = seconds;
+  btn.classList.add('cooldown');
+  const iv = setInterval(() => {
+    cooldowns[id]--;
+    const cdSpan = btn.querySelector('.cd-text');
+    if (cdSpan) cdSpan.textContent = cooldowns[id] + 's';
+    else {
+      const s = document.createElement('span');
+      s.className = 'cd-text';
+      s.textContent = cooldowns[id] + 's';
+      btn.appendChild(s);
+    }
+    if (cooldowns[id] <= 0) {
+      clearInterval(iv);
+      delete cooldowns[id];
+      btn.classList.remove('cooldown');
+      const cd = btn.querySelector('.cd-text');
+      if (cd) cd.remove();
+    }
+  }, 1000);
+}
+
+// Action functions
+function doFeed() {
+  const pet = activePet();
+  if (!spendCoins(5)) { showToast('Not enough coins!'); return false; }
+  pet.hunger = Math.min(100, pet.hunger + 30);
+  currentAnim = 'eating'; setTimeout(() => currentAnim = 'idle', 1500);
+  playSfx('feed');
+  playSpeciesSound(pet.species);
+  checkAchievement('first_feed');
+  updateHUD();
+}
+
+function doPlay() {
+  const pet = activePet();
+  pet.happiness = Math.min(100, pet.happiness + 25);
+  pet.energy = Math.max(0, pet.energy - 10);
+  currentAnim = 'playing'; setTimeout(() => currentAnim = 'idle', 2000);
+  playSfx('play');
+  checkAchievement('first_play');
+  updateHUD();
+}
+
+function doSleep() {
+  const pet = activePet();
+  if (!pet) return;
+  pet.energy = Math.min(100, pet.energy + 50);
+  sleepAnimTimer = 3000;
+  playSfx('sleep');
+  showToast(pet.name + ' is sleeping... +50 energy!');
+  checkAchievement('first_sleep');
+  updateHUD();
+}
+
+function doMedicine() {
+  const pet = activePet();
+  if (!pet) return false;
+  if (pet.health >= 60) { showToast('Pet is healthy!'); return false; }
+  pet.health = Math.min(100, pet.health + 30);
+  playSfx('medicine');
+  updateHUD();
+}
+
+function doPetStroke() {
+  const pet = activePet();
+  pet.happiness = Math.min(100, pet.happiness + 10);
+  gameState.petStrokes++;
+  // spawn hearts
+  for (let i = 0; i < 5; i++) {
+    spawnParticle(180 + Math.random()*40, 180 + Math.random()*40, 'heart');
+  }
+  playSfx('pet');
+  playSpeciesSound(pet.species);
+  if (gameState.petStrokes >= 100) checkAchievement('best_friends');
+  updateHUD();
+}
+
+function doClean() {
+  const pet = activePet();
+  pet.health = Math.min(100, pet.health + 15);
+  pet.happiness = Math.min(100, pet.happiness + 10);
+  playSfx('clean');
+  updateHUD();
+}
+
+function doTreat() {
+  const pet = activePet();
+  if (!spendCoins(10)) { showToast('Not enough coins!'); return false; }
+  pet.hunger = Math.min(100, pet.hunger + 15);
+  pet.happiness = Math.min(100, pet.happiness + 15);
+  currentAnim = 'eating'; setTimeout(() => currentAnim = 'idle', 1500);
+  playSfx('feed');
+  updateHUD();
+}
+
+function playSpeciesSound(species) {
+  const sounds = {cat:'meow',dog:'bark',dragon:'roar',bunny:'squeak',robot:'beep',alpaca:'baa'};
+  setTimeout(() => playSfx(sounds[species] || 'pet'), 200);
+}
+
+// ── GROWTH ──
+function checkGrowth() {
+  const pet = activePet();
+  if (pet.stage === 'baby' && pet.playTime >= 60) {
+    pet.stage = 'teen';
+    showEvolution('teen');
+    checkAchievement('growing_up');
+  } else if (pet.stage === 'teen' && pet.playTime >= 180) {
+    pet.stage = 'adult';
+    showEvolution('adult');
+    checkAchievement('all_grown');
+  }
+}
+
+function showEvolution(stage) {
+  evolveAnimTimer = 3000;
+  playSfx('evolve');
+  showToast('YOUR PET EVOLVED to ' + stage.toUpperCase() + '!');
+  for (let i = 0; i < 20; i++) {
+    spawnParticle(150 + Math.random()*100, 150 + Math.random()*100, 'star');
+  }
+}
+
+// ── SHOP ──
+document.getElementById('btn-shop').addEventListener('click', () => {
+  renderShop();
+  toggleOverlay('shop-overlay', true);
+});
+
+function renderShop() {
+  const grid = document.getElementById('shop-grid');
+  grid.innerHTML = '';
+  const pet = activePet();
+  ACCESSORIES.forEach(acc => {
+    const owned = gameState.ownedAccessories.includes(acc.id);
+    const equipped = pet && Object.values(pet.equipped).includes(acc.id);
+    const div = document.createElement('div');
+    div.className = 'shop-item' + (owned ? ' owned' : '') + (equipped ? ' equipped' : '');
+    div.innerHTML = `
+      <div class="item-name">${acc.name}</div>
+      <div class="item-type">${acc.type}</div>
+      <div class="item-cost ${owned ? 'owned-text' : ''}">${owned ? (equipped ? 'EQUIPPED' : 'OWNED') : acc.cost + ' &#9733;'}</div>
+    `;
+    div.addEventListener('click', () => {
+      if (!owned) {
+        if (!spendCoins(acc.cost)) { showToast('Not enough coins!'); return; }
+        gameState.ownedAccessories.push(acc.id);
+        playSfx('buy');
+        showToast('Bought ' + acc.name + '!');
+        if (gameState.ownedAccessories.length >= 5) checkAchievement('fashion_icon');
+        if (gameState.ownedAccessories.length >= ACCESSORIES.length) checkAchievement('full_wardrobe');
+      } else {
+        // toggle equip
+        if (equipped) {
+          pet.equipped[acc.type] = null;
+        } else {
+          pet.equipped[acc.type] = acc.id;
+        }
+      }
+      updateHUD();
+      renderShop();
+    });
+    grid.appendChild(div);
+  });
+}
+
+// ── ACHIEVEMENTS ──
+document.getElementById('btn-achieve').addEventListener('click', () => {
+  renderAchievements();
+  toggleOverlay('achievements-overlay', true);
+});
+
+function renderAchievements() {
+  const grid = document.getElementById('achievements-grid');
+  grid.innerHTML = '';
+  ACHIEVEMENTS_DEF.forEach(a => {
+    const unlocked = gameState.achievements.includes(a.id);
+    const div = document.createElement('div');
+    div.className = 'achievement-card' + (unlocked ? ' unlocked' : '');
+    div.innerHTML = `
+      <div class="ach-icon">${unlocked ? a.icon : '?'}</div>
+      <div class="ach-name">${unlocked ? a.name : '???'}</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function checkAchievement(id) {
+  if (gameState.achievements.includes(id)) return;
+  gameState.achievements.push(id);
+  const def = ACHIEVEMENTS_DEF.find(a => a.id === id);
+  if (def) {
+    showToast('Achievement: ' + def.name + '! +10 coins');
+    addCoins(10);
+    playSfx('achievement');
+    for (let i = 0; i < 8; i++) spawnParticle(200+Math.random()*100, 50, 'sparkle');
+  }
+  updateHUD();
+}
+
+// ── PET SELECT ──
+document.getElementById('btn-pets').addEventListener('click', () => {
+  renderPetSelect();
+  toggleOverlay('pet-select-overlay', true);
+});
+
+function renderPetSelect() {
+  const container = document.getElementById('pet-slots');
+  container.innerHTML = '';
+  gameState.pets.forEach((pet, i) => {
+    const div = document.createElement('div');
+    div.className = 'pet-slot' + (i === gameState.activePetIndex ? ' active-pet' : '');
+    const c = document.createElement('canvas');
+    c.width = 80; c.height = 80;
+    drawPixelPet(c.getContext('2d'), pet.species, 80, 80, pet.stage, 'idle', 0, null);
+    div.appendChild(c);
+    const nm = document.createElement('div');
+    nm.className = 'slot-name';
+    nm.textContent = pet.name;
+    div.appendChild(nm);
+    const sp = document.createElement('div');
+    sp.className = 'slot-species';
+    sp.textContent = SPECIES_LABELS[pet.species] + ' (' + pet.stage + ')';
+    div.appendChild(sp);
+    div.addEventListener('click', () => {
+      gameState.activePetIndex = i;
+      updateHUD();
+      renderPetSelect();
+    });
+    container.appendChild(div);
+  });
+  // empty slots
+  for (let i = gameState.pets.length; i < gameState.maxSlots; i++) {
+    const div = document.createElement('div');
+    div.className = 'pet-slot empty-slot';
+    div.innerHTML = '<div class="slot-name">Empty Slot</div>';
+    div.addEventListener('click', () => {
+      toggleOverlay('pet-select-overlay', false);
+      selectedSpecies = null;
+      document.getElementById('btn-choose-pet').disabled = true;
+      initStartScreen();
+      showScreen('start-screen');
+    });
+    container.appendChild(div);
+  }
+  // buy slot button
+  if (gameState.maxSlots < 5) {
+    const div = document.createElement('div');
+    div.className = 'pet-slot empty-slot';
+    div.innerHTML = `<div class="slot-name">Buy Slot</div><div class="slot-cost">200 &#9733;</div>`;
+    div.addEventListener('click', () => {
+      if (!spendCoins(200)) { showToast('Not enough coins!'); return; }
+      gameState.maxSlots++;
+      showToast('New pet slot unlocked!');
+      renderPetSelect();
+    });
+    container.appendChild(div);
+  }
+}
+
+// ── MINI-GAMES ──
+document.getElementById('btn-games').addEventListener('click', () => {
+  document.getElementById('minigame-menu').style.display = 'flex';
+  document.getElementById('minigame-play-area').style.display = 'none';
+  toggleOverlay('minigame-overlay', true);
+});
+
+document.querySelectorAll('.mg-option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    const game = opt.dataset.game;
+    document.getElementById('minigame-menu').style.display = 'none';
+    document.getElementById('minigame-play-area').style.display = 'flex';
+    startMiniGame(game);
+  });
+});
+
+document.getElementById('mg-back-btn').addEventListener('click', () => {
+  stopMiniGame();
+  document.getElementById('minigame-menu').style.display = 'flex';
+  document.getElementById('minigame-play-area').style.display = 'none';
+});
+
+let mgState = null;
+let mgLoopId = null;
+let mgCleanupFns = [];
+
+function stopMiniGame() {
+  if (mgLoopId) { cancelAnimationFrame(mgLoopId); mgLoopId = null; }
+  mgState = null;
+  // Clean up any event listeners registered by mini-games
+  mgCleanupFns.forEach(fn => fn());
+  mgCleanupFns = [];
+  // Clear canvas click handler
+  const canvas = document.getElementById('mg-canvas');
+  if (canvas) { canvas.onclick = null; canvas.onmousemove = null; canvas.ontouchmove = null; }
+}
+
+function startMiniGame(type) {
+  const canvas = document.getElementById('mg-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 360; canvas.height = 400;
+  gameState.miniGamesPlayed++;
+  if (gameState.miniGamesPlayed >= 50) checkAchievement('game_master');
+
+  if (type === 'catch') startCatchGame(canvas, ctx);
+  else if (type === 'memory') startMemoryGame(canvas, ctx);
+  else if (type === 'frenzy') startFrenzyGame(canvas, ctx);
+}
+
+// ── CATCH THE BALL ──
+function startCatchGame(canvas, ctx) {
+  mgState = { type: 'catch', score: 0, timeLeft: 30, balls: [], spawnTimer: 0, speed: 2 };
+  document.getElementById('mg-score').textContent = 'Score: 0';
+  document.getElementById('mg-timer').textContent = '30s';
+
+  canvas.onclick = (e) => {
+    if (!mgState || mgState.type !== 'catch') return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    for (let i = mgState.balls.length - 1; i >= 0; i--) {
+      const b = mgState.balls[i];
+      if (Math.hypot(x - b.x, y - b.y) < b.r + 10) {
+        mgState.balls.splice(i, 1);
+        mgState.score += 5;
+        playSfx('mg_catch');
+        break;
+      }
+    }
+  };
+
+  let lastTime = performance.now();
+  let secTimer = 0;
+
+  function loop(ts) {
+    if (!mgState || mgState.type !== 'catch') return;
+    const dt = ts - lastTime;
+    lastTime = ts;
+    secTimer += dt;
+    if (secTimer >= 1000) { secTimer -= 1000; mgState.timeLeft--; mgState.speed += 0.1; }
+    if (mgState.timeLeft <= 0) {
+      endMiniGame(mgState.score);
+      return;
+    }
+    document.getElementById('mg-score').textContent = 'Score: ' + mgState.score;
+    const catchTimerEl = document.getElementById('mg-timer');
+    catchTimerEl.textContent = mgState.timeLeft + 's';
+    catchTimerEl.classList.toggle('warning', mgState.timeLeft <= 5);
+
+    mgState.spawnTimer += dt;
+    if (mgState.spawnTimer > 600) {
+      mgState.spawnTimer = 0;
+      mgState.balls.push({
+        x: 20 + Math.random() * 320, y: -15,
+        r: 12 + Math.random() * 8,
+        color: ['#ff6b9d','#4fc3f7','#ffd700','#66bb6a','#ff9800'][Math.floor(Math.random()*5)],
+        vy: mgState.speed + Math.random()
+      });
+    }
+
+    ctx.clearRect(0, 0, 360, 400);
+    for (let i = mgState.balls.length - 1; i >= 0; i--) {
+      const b = mgState.balls[i];
+      b.y += b.vy;
+      if (b.y > 420) { mgState.balls.splice(i, 1); continue; }
+      ctx.fillStyle = b.color;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(b.x - 3, b.y - 3, b.r * 0.3, 0, Math.PI*2); ctx.fill();
+    }
+
+    mgLoopId = requestAnimationFrame(loop);
+  }
+  mgLoopId = requestAnimationFrame(loop);
+}
+
+// ── MEMORY MATCH ──
+function startMemoryGame(canvas, ctx) {
+  const symbols = ['\u2665','\u2660','\u2666','\u2663','\u2606','\u263A','\u2600','\u263D'];
+  let cards = [];
+  symbols.forEach(s => { cards.push(s); cards.push(s); });
+  // shuffle
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+
+  mgState = {
+    type: 'memory', cards, flipped: [], matched: [],
+    first: -1, second: -1, lockBoard: false, score: 0
+  };
+
+  const cols = 4, rows = 4, cw = 80, ch = 90, gap = 8, ox = 12, oy = 12;
+
+  function drawCards() {
+    ctx.clearRect(0, 0, 360, 400);
+    for (let i = 0; i < 16; i++) {
+      const col = i % cols, row = Math.floor(i / cols);
+      const x = ox + col * (cw + gap), y = oy + row * (ch + gap);
+      const isFlipped = mgState.flipped.includes(i) || mgState.matched.includes(i);
+      ctx.fillStyle = isFlipped ? '#1a1a3e' : '#ff6b9d';
+      ctx.strokeStyle = mgState.matched.includes(i) ? '#ffd700' : '#444';
+      ctx.lineWidth = 2;
+      roundRect(ctx, x, y, cw, ch, 8);
+      ctx.fill(); ctx.stroke();
+      if (isFlipped) {
+        ctx.fillStyle = '#fff';
+        ctx.font = '28px serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(cards[i], x + cw/2, y + ch/2 + 10);
+      } else {
+        ctx.fillStyle = '#fff';
+        ctx.font = "14px 'Press Start 2P'";
+        ctx.textAlign = 'center';
+        ctx.fillText('?', x + cw/2, y + ch/2 + 5);
+      }
+    }
+    document.getElementById('mg-score').textContent = 'Pairs: ' + (mgState.matched.length / 2);
+    document.getElementById('mg-timer').textContent = '';
+  }
+
+  canvas.onclick = (e) => {
+    if (!mgState || mgState.type !== 'memory' || mgState.lockBoard) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+    for (let i = 0; i < 16; i++) {
+      const col = i % cols, row = Math.floor(i / cols);
+      const x = ox + col * (cw + gap), y = oy + row * (ch + gap);
+      if (mx >= x && mx <= x+cw && my >= y && my <= y+ch) {
+        if (mgState.flipped.includes(i) || mgState.matched.includes(i)) return;
+        mgState.flipped.push(i);
+        playSfx('mg_catch');
+        if (mgState.flipped.length === 2) {
+          mgState.lockBoard = true;
+          drawCards();
+          const [a, b] = mgState.flipped;
+          if (cards[a] === cards[b]) {
+            mgState.matched.push(a, b);
+            mgState.flipped = [];
+            mgState.lockBoard = false;
+            playSfx('mg_match');
+            drawCards();
+            if (mgState.matched.length === 16) {
+              setTimeout(() => endMiniGame(10 + Math.floor(mgState.matched.length / 2) * 2), 500);
+            }
+          } else {
+            setTimeout(() => {
+              mgState.flipped = [];
+              mgState.lockBoard = false;
+              drawCards();
+            }, 800);
+          }
+        } else {
+          drawCards();
+        }
+        return;
+      }
+    }
+  };
+
+  drawCards();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// ── FEED FRENZY ──
+function startFrenzyGame(canvas, ctx) {
+  mgState = {
+    type: 'frenzy', score: 0, timeLeft: 30,
+    playerX: 180, items: [], spawnTimer: 0
+  };
+
+  const goodFoods = ['\u2665','\u2606','\u2733']; // heart, star, sparkle
+  const badFoods = ['\u2620']; // skull
+
+  let keys = {};
+  const keyDown = (e) => { keys[e.key] = true; };
+  const keyUp = (e) => { keys[e.key] = false; };
+  window.addEventListener('keydown', keyDown);
+  window.addEventListener('keyup', keyUp);
+  mgCleanupFns.push(() => {
+    window.removeEventListener('keydown', keyDown);
+    window.removeEventListener('keyup', keyUp);
+  });
+
+  // touch/mouse control
+  canvas.onmousemove = (e) => {
+    if (!mgState || mgState.type !== 'frenzy') return;
+    const rect = canvas.getBoundingClientRect();
+    mgState.playerX = (e.clientX - rect.left) * (canvas.width / rect.width);
+  };
+  canvas.ontouchmove = (e) => {
+    if (!mgState || mgState.type !== 'frenzy') return;
+    const rect = canvas.getBoundingClientRect();
+    mgState.playerX = (e.touches[0].clientX - rect.left) * (canvas.width / rect.width);
+    e.preventDefault();
+  };
+
+  let lastTime = performance.now();
+  let secTimer = 0;
+
+  function loop(ts) {
+    if (!mgState || mgState.type !== 'frenzy') {
+      window.removeEventListener('keydown', keyDown);
+      window.removeEventListener('keyup', keyUp);
+      return;
+    }
+    const dt = ts - lastTime;
+    lastTime = ts;
+    secTimer += dt;
+    if (secTimer >= 1000) { secTimer -= 1000; mgState.timeLeft--; }
+    if (mgState.timeLeft <= 0) {
+      window.removeEventListener('keydown', keyDown);
+      window.removeEventListener('keyup', keyUp);
+      endMiniGame(mgState.score);
+      return;
+    }
+
+    // keyboard movement
+    if (keys['ArrowLeft'] || keys['a']) mgState.playerX -= 5;
+    if (keys['ArrowRight'] || keys['d']) mgState.playerX += 5;
+    mgState.playerX = Math.max(20, Math.min(340, mgState.playerX));
+
+    // spawn
+    mgState.spawnTimer += dt;
+    if (mgState.spawnTimer > 500) {
+      mgState.spawnTimer = 0;
+      const isGood = Math.random() > 0.25;
+      mgState.items.push({
+        x: 20 + Math.random() * 320, y: -10,
+        symbol: isGood ? goodFoods[Math.floor(Math.random()*goodFoods.length)] : badFoods[0],
+        good: isGood, vy: 2 + Math.random() * 2
+      });
+    }
+
+    ctx.clearRect(0, 0, 360, 400);
+
+    // draw items
+    for (let i = mgState.items.length - 1; i >= 0; i--) {
+      const it = mgState.items[i];
+      it.y += it.vy;
+      if (it.y > 420) { mgState.items.splice(i, 1); continue; }
+      // catch check
+      if (it.y > 360 && Math.abs(it.x - mgState.playerX) < 25) {
+        if (it.good) { mgState.score += 5; playSfx('mg_catch'); }
+        else { mgState.score = Math.max(0, mgState.score - 10); playSfx('mg_end'); }
+        mgState.items.splice(i, 1);
+        continue;
+      }
+      ctx.font = '24px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(it.symbol, it.x, it.y);
+    }
+
+    // draw player (pet head)
+    const pet = activePet();
+    ctx.save();
+    ctx.translate(mgState.playerX, 380);
+    ctx.scale(0.3, 0.3);
+    // simple pet head
+    ctx.fillStyle = '#ff6b9d';
+    ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-10, -5, 5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(10, -5, 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.arc(-10, -5, 3, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(10, -5, 3, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    document.getElementById('mg-score').textContent = 'Score: ' + mgState.score;
+    const timerEl = document.getElementById('mg-timer');
+    timerEl.textContent = mgState.timeLeft + 's';
+    timerEl.classList.toggle('warning', mgState.timeLeft <= 5);
+
+    mgLoopId = requestAnimationFrame(loop);
+  }
+  mgLoopId = requestAnimationFrame(loop);
+}
+
+function endMiniGame(coins) {
+  playSfx('mg_end');
+  addCoins(coins);
+  showToast('Game Over! +' + coins + ' coins!');
+  updateHUD();
+  stopMiniGame();
+  document.getElementById('mg-canvas').getContext('2d').clearRect(0, 0, 360, 400);
+  document.getElementById('mg-timer').classList.remove('warning');
+  setTimeout(() => {
+    document.getElementById('minigame-menu').style.display = 'flex';
+    document.getElementById('minigame-play-area').style.display = 'none';
+  }, 1000);
+}
+
+// ── SETTINGS ──
+document.getElementById('btn-settings').addEventListener('click', () => {
+  document.getElementById('toggle-music').textContent = gameState.settings.music ? 'ON' : 'OFF';
+  document.getElementById('toggle-sfx').textContent = gameState.settings.sfx ? 'ON' : 'OFF';
+  toggleOverlay('settings-overlay', true);
+});
+
+document.getElementById('toggle-music').addEventListener('click', () => {
+  gameState.settings.music = !gameState.settings.music;
+  document.getElementById('toggle-music').textContent = gameState.settings.music ? 'ON' : 'OFF';
+  if (gameState.settings.music) startMusic(); else stopMusic();
+});
+
+document.getElementById('toggle-sfx').addEventListener('click', () => {
+  gameState.settings.sfx = !gameState.settings.sfx;
+  document.getElementById('toggle-sfx').textContent = gameState.settings.sfx ? 'ON' : 'OFF';
+});
+
+document.getElementById('btn-local-save').addEventListener('click', () => {
+  saveLocal();
+  showToast('Game saved!');
+});
+
+document.getElementById('btn-new-pet').addEventListener('click', () => {
+  if (gameState.pets.length >= gameState.maxSlots) {
+    showToast('Buy more pet slots first!');
+    return;
+  }
+  toggleOverlay('settings-overlay', false);
+  selectedSpecies = null;
+  document.getElementById('btn-choose-pet').disabled = true;
+  initStartScreen();
+  showScreen('start-screen');
+});
+
+// ── CLOUD SAVE ──
+const API = 'https://throne-guard-sync.jayhwang0503.workers.dev';
+
+document.getElementById('btn-login-open').addEventListener('click', () => {
+  toggleOverlay('settings-overlay', false);
+  toggleOverlay('login-overlay', true);
+});
+
+document.getElementById('btn-login').addEventListener('click', async () => {
+  const user = document.getElementById('login-user').value.trim();
+  const pin = document.getElementById('login-pin').value.trim();
+  if (!user || !pin) return;
+  try {
+    const res = await fetch(API + '/account/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: user, pin })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      gameState.cloudUser = user;
+      gameState.cloudPin = pin;
+      document.getElementById('login-msg').className = 'login-status';
+      document.getElementById('login-msg').textContent = 'Logged in as ' + user;
+      if (data.saveData) {
+        try {
+          const cloud = JSON.parse(data.saveData);
+          // Preserve cloud credentials
+          const cUser = gameState.cloudUser;
+          const cPin = gameState.cloudPin;
+          Object.assign(gameState, cloud);
+          gameState.cloudUser = cUser;
+          gameState.cloudPin = cPin;
+          showToast('Cloud save loaded!');
+        } catch(e) {}
+      }
+      // Close login and start game if pets exist
+      setTimeout(() => {
+        document.getElementById('login-overlay').classList.remove('active');
+        if (gameState.pets.length > 0) {
+          initAudio();
+          startGame();
+        }
+      }, 500);
+    } else {
+      document.getElementById('login-msg').className = 'login-error';
+      document.getElementById('login-msg').textContent = data.error || 'Login failed';
+    }
+  } catch(e) {
+    document.getElementById('login-msg').className = 'login-error';
+    document.getElementById('login-msg').textContent = 'Connection error';
+  }
+});
+
+document.getElementById('btn-signup').addEventListener('click', async () => {
+  const user = document.getElementById('login-user').value.trim();
+  const pin = document.getElementById('login-pin').value.trim();
+  if (!user || !pin) return;
+  try {
+    const res = await fetch(API + '/account/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: user, pin })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      gameState.cloudUser = user;
+      gameState.cloudPin = pin;
+      document.getElementById('login-msg').className = 'login-status';
+      document.getElementById('login-msg').textContent = 'Account created! Logged in.';
+      setTimeout(() => {
+        document.getElementById('login-overlay').classList.remove('active');
+        if (gameState.pets.length === 0) {
+          initStartScreen();
+          showScreen('start-screen');
+        }
+      }, 500);
+    } else {
+      document.getElementById('login-msg').className = 'login-error';
+      document.getElementById('login-msg').textContent = data.error || 'Signup failed';
+    }
+  } catch(e) {
+    document.getElementById('login-msg').className = 'login-error';
+    document.getElementById('login-msg').textContent = 'Connection error';
+  }
+});
+
+// Guest play — skip login
+document.getElementById('btn-guest').addEventListener('click', () => {
+  document.getElementById('login-overlay').classList.remove('active');
+  if (gameState.pets.length === 0) {
+    initStartScreen();
+    showScreen('start-screen');
+  }
+});
+
+async function cloudSave() {
+  if (!gameState.cloudUser || !gameState.cloudPin) return;
+  try {
+    const saveData = JSON.stringify(gameState);
+    await fetch(API + '/account/save', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: gameState.cloudUser, pin: gameState.cloudPin, saveData })
+    });
+  } catch(e) {}
+}
+
+// ── LOCAL SAVE/LOAD ──
+function saveLocal() {
+  gameState.lastSave = Date.now();
+  localStorage.setItem('petpals_save', JSON.stringify(gameState));
+}
+
+function loadLocal() {
+  const raw = localStorage.getItem('petpals_save');
+  if (!raw) return false;
+  try {
+    const saved = JSON.parse(raw);
+    Object.assign(gameState, saved);
+    // apply time-based decay
+    const elapsed = (Date.now() - gameState.lastSave) / 3600000;
+    gameState.pets.forEach(pet => {
+      pet.hunger = Math.max(0, pet.hunger - elapsed * 5);
+      pet.happiness = Math.max(0, pet.happiness - elapsed * 3);
+      pet.energy = Math.max(0, pet.energy - elapsed * 4);
+      if (pet.hunger < 20 || pet.happiness < 20) {
+        pet.health = Math.max(0, pet.health - elapsed * 2);
+      }
+    });
+    return gameState.pets.length > 0;
+  } catch(e) { return false; }
+}
+
+// ── ADMIN ──
+let adminBuffer = '';
+document.addEventListener('keydown', (e) => {
+  // Don't trigger admin when typing in input fields
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  adminBuffer += e.key;
+  if (adminBuffer.length > 10) adminBuffer = adminBuffer.slice(-10);
+  if (adminBuffer.includes('admin')) {
+    adminBuffer = '';
+    document.getElementById('admin-panel').classList.toggle('active');
+  }
+});
+
+document.getElementById('admin-close').addEventListener('click', () => {
+  document.getElementById('admin-panel').classList.remove('active');
+});
+
+document.querySelectorAll('[data-admin]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const cmd = btn.dataset.admin;
+    const pet = activePet();
+    switch(cmd) {
+      case 'max-stats':
+        if (pet) { pet.hunger = 100; pet.happiness = 100; pet.energy = 100; pet.health = 100; }
+        break;
+      case 'coins-100': addCoins(100); break;
+      case 'coins-1000': addCoins(1000); break;
+      case 'coins-10000': addCoins(10000); break;
+      case 'unlock-jerry':
+        gameState.jerryUnlocked = true;
+        showToast('Jerry the Alpaca unlocked!');
+        initStartScreen(); // rebuild pet grid to show Jerry
+        break;
+      case 'unlock-accessories':
+        ACCESSORIES.forEach(a => {
+          if (!gameState.ownedAccessories.includes(a.id)) gameState.ownedAccessories.push(a.id);
+        });
+        showToast('All accessories unlocked!');
+        break;
+      case 'evolve':
+        if (pet) {
+          if (pet.stage === 'baby') pet.stage = 'teen';
+          else if (pet.stage === 'teen') pet.stage = 'adult';
+          showEvolution(pet.stage);
+        }
+        break;
+      case 'reset-pet':
+        if (pet) {
+          pet.hunger = 80; pet.happiness = 70; pet.energy = 90; pet.health = 100;
+          pet.stage = 'baby'; pet.playTime = 0;
+          pet.equipped = { head: null, face: null, neck: null, body: null };
+        }
+        break;
+      case 'unlock-achievements':
+        ACHIEVEMENTS_DEF.forEach(a => {
+          if (!gameState.achievements.includes(a.id)) gameState.achievements.push(a.id);
+        });
+        addCoins(150);
+        showToast('All achievements unlocked!');
+        break;
+    }
+    updateHUD();
+    saveLocal();
+  });
+});
+
+// ── BOOT ──
+(function boot() {
+  if (loadLocal()) {
+    // Dismiss login overlay on auto-login from localStorage
+    document.getElementById('login-overlay').classList.remove('active');
+    initAudio();
+    startGame();
+    // time-based achievements on load (only if pets exist)
+    if (gameState.pets.length > 0) {
+      const hour = new Date().getHours();
+      if (hour === 0) checkAchievement('night_owl');
+      if (hour === 6) checkAchievement('early_bird');
+    }
+  } else {
+    initStartScreen();
+  }
+})();
+</script>
+</body>
+</html>
